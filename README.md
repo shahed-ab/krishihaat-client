@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KrishiHaat
+
+**KrishiHaat** is a farm-to-home harvest pre-order marketplace built for Bangladesh. Verified farmer groups (**Operators**) list upcoming seasonal harvest batches by crop, district, harvest date, and kg quantity. Households (**Buyers**) browse open batches, pre-order in kg, and pay online in BDT (৳). Platform administrators (**Admin**) manage active crops, verify farmer groups, and monitor marketplace transactions and category revenue.
+
+## Live URL
+
+- **Live App:** `<LIVE_URL>`
+- **API Base URL (env):** `NEXT_PUBLIC_API_URL=<API_BASE_URL>`
+
+## Demo Credentials (Placeholders)
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Buyer (`user`) | `<USER_EMAIL>` | `<USER_PASSWORD>` |
+| Operator (`operator`) | `<OPERATOR_EMAIL>` | `<OPERATOR_PASSWORD>` |
+| Admin (`admin`) | `<ADMIN_EMAIL>` | `<ADMIN_PASSWORD>` |
+
+> In development, a floating **Switch role** widget is also available in the bottom-right corner to preview Buyer, Verified Operator, Unverified Operator, Admin, and Guest views.
+
+## Core Features
+
+- **Public Marketplace**
+  - Animated Home page with hero, open harvest batches, 4-step workflow, seasonal crops, value propositions, and farmer CTA.
+  - `/batches` catalog with URL-synced search, crop category filter, 64-district filter, sorting (`harvest-asc`, `price-asc`, `price-desc`), pagination (9 per page), and empty state.
+  - `/batches/[id]` detail page with availability progress bar, operator verification badge, role-aware pre-order button states, and custom 404 handling.
+  - `/about` page with supply-chain comparison, workflows, stats, and interactive FAQ.
+- **Pre-Order & Mock Payment Gateway**
+  - Pre-order modal with read-only buyer identity, 64-district selector, quantity validation, and live BDT total calculation (enforced server-side inside `orderService`).
+  - `/payment/gateway` mock checkout with **Pay**, **Fail**, and **Cancel** outcomes, plus `/payment/success` (including sold-out `refund_pending` variant), `/payment/fail`, and `/payment/cancel`.
+- **Role-Based Dashboards (`/dashboard/*`)**
+  - **Buyer (`/dashboard/user`)**: overview stats, recent orders, status-filtered **My Orders**, and **Payment History**.
+  - **Operator (`/dashboard/operator`)**: verification status banner, overview metrics, **Add Batch** (blocked until verified), **My Batches** (edit, delete, dispatch, deliver, cancel with refund warning), and per-batch **Batch Orders**.
+  - **Admin (`/dashboard/admin`)**: overview stats, Recharts revenue-by-crop-category bar chart, **Manage Crops** CRUD with dependency-safe delete & activate/deactivate, **Manage Users** with verify/unverify, read-only **All Batches**, and **Transactions** audit with total valid revenue.
+  - **Shared Profile (`/dashboard/profile`)**: live session updates synced immediately to both the Navbar and Dashboard Top Bar.
+
+## AI Features
+
+- **AI Harvest Assistant (`/ai-assistant`)**: interactive chat interface with loading dots, error/retry handling, and live recommendations of open harvest batch cards (`aiService.askAssistant`).
+- **Operator Listing Helpers (`/dashboard/operator/add-batch`)**: **AI Write Description** (`aiService.generateBatchDescription`) and **Suggest Price** (`aiService.suggestBatchPrice`) for seasonal batches.
+- **Batch Storage & Recipe Tips (`/batches/[id]`)**: crop-specific storage guidance and recipe ideas (`aiService.getBatchTipsAndRecipe`).
+
+## Tech Stack & Packages
+
+- **Framework:** `next` (App Router), `react`, `react-dom`, `typescript`
+- **Styling & UI:** `tailwindcss`, `@tailwindcss/turbopack`, `shadcn`, `@base-ui/react`, `class-variance-authority`, `cn`, `tw-animate-css`
+- **Icons & Motion:** `lucide-react`, `motion`
+- **Notifications & Charts:** `sonner`, `recharts`
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+cd client
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
