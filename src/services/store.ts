@@ -2,7 +2,6 @@ import {
   mockBatches,
   mockCrops,
   mockOrders,
-  mockPasswords,
   mockPayments,
   mockUsers,
 } from "@/mock";
@@ -13,14 +12,12 @@ export const delay = (ms = 400): Promise<void> =>
 
 export const store: {
   users: User[];
-  passwords: Record<string, string>;
   crops: Crop[];
   batches: Batch[];
   orders: Order[];
   payments: Payment[];
 } = {
   users: mockUsers.map((u) => ({ ...u })),
-  passwords: { ...mockPasswords },
   crops: mockCrops.map((c) => ({ ...c })),
   batches: mockBatches.map((b) => ({ ...b })),
   orders: mockOrders.map((o) => ({ ...o })),

@@ -14,7 +14,7 @@ import {
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
-import { getDashboardPath, getRoleLabel } from "@/lib/auth";
+import { getDashboardPath, getRoleLabel } from "@/lib/auth-helpers";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },

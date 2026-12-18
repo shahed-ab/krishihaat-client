@@ -23,7 +23,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useSession } from "@/hooks/useSession";
-import { getRoleLabel } from "@/lib/auth";
+import { getRoleLabel } from "@/lib/auth-helpers";
 import type { UserRole } from "@/types";
 
 interface NavItem {

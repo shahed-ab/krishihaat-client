@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { Toaster } from "sonner";
-import { DevRoleSwitcher } from "@/components/DevRoleSwitcher";
 import { MainLayout } from "@/components/MainLayout";
 import { SessionProvider } from "@/hooks/useSession";
 import "./globals.css";
@@ -30,7 +29,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <SessionProvider>
           <MainLayout>{children}</MainLayout>
-          <DevRoleSwitcher />
           <Toaster richColors />
         </SessionProvider>
       </body>

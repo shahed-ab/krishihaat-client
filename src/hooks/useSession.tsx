@@ -4,17 +4,15 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { authService } from "@/services";
+import { clearTokenCache } from "@/lib/apiClient";
+import { authClient } from "@/lib/auth-client";
 import type { RegisterInput } from "@/services/authService";
-import type { User } from "@/types";
-
-const SESSION_STORAGE_KEY = "krishihaat_session";
+import type { User, UserRole } from "@/types";
 
 interface SessionContextValue {
   user: User | null;
@@ -22,104 +20,145 @@ interface SessionContextValue {
   isAuthenticated: boolean;
   setSession: (user: User | null) => void;
   login: (email: string, password: string) => Promise<User>;
-  loginWithGoogle: () => Promise<User>;
+  loginWithGoogle: (callbackURL?: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<User>;
   updateUser: (updatedUser: User) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
 
-function readStoredSession(): User | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as User;
-    if (parsed && typeof parsed._id === "string" && typeof parsed.email === "string" && typeof parsed.role === "string") {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
+function mapAuthUser(raw: Record<string, unknown>): User {
+  const roleRaw = raw.role;
+  const role: UserRole =
+    roleRaw === "admin" || roleRaw === "operator" || roleRaw === "user"
+      ? roleRaw
+      : "user";
 
-function writeStoredSession(user: User | null): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (user) {
-      window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
-    } else {
-      window.localStorage.removeItem(SESSION_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage quota / privacy mode errors
-  }
+  return {
+    _id: String(raw.id ?? raw._id ?? ""),
+    name: String(raw.name ?? ""),
+    email: String(raw.email ?? ""),
+    image: String(raw.image ?? ""),
+    role,
+    phone: String(raw.phone ?? ""),
+    district: String(raw.district ?? ""),
+    address: String(raw.address ?? ""),
+    farmName: raw.farmName ? String(raw.farmName) : undefined,
+    isVerified: Boolean(raw.isVerified),
+    createdAt: raw.createdAt
+      ? new Date(raw.createdAt as string | Date).toISOString()
+      : new Date().toISOString(),
+  };
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isPending, refetch } = authClient.useSession();
+  const [userOverride, setUserOverride] = useState<{
+    forId: string;
+    user: User;
+  } | null>(null);
 
-  useEffect(() => {
-    setUser(readStoredSession());
-    setIsLoading(false);
+  const sessionUser = useMemo<User | null>(() => {
+    if (!data?.user) return null;
+    return mapAuthUser(data.user as unknown as Record<string, unknown>);
+  }, [data?.user]);
 
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === SESSION_STORAGE_KEY) {
-        setUser(readStoredSession());
-      }
-    };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
+  const user = useMemo<User | null>(() => {
+    if (sessionUser && userOverride && userOverride.forId === sessionUser._id) {
+      return userOverride.user;
+    }
+    return sessionUser;
+  }, [sessionUser, userOverride]);
 
   const setSession = useCallback((nextUser: User | null) => {
-    writeStoredSession(nextUser);
-    setUser(nextUser);
+    if (!nextUser) {
+      setUserOverride(null);
+      return;
+    }
+    setUserOverride({ forId: nextUser._id, user: nextUser });
   }, []);
 
   const login = useCallback(
     async (email: string, password: string): Promise<User> => {
-      const loggedIn = await authService.login(email, password);
-      setSession(loggedIn);
-      return loggedIn;
+      const res = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+      });
+
+      if (res.error || !res.data?.user) {
+        throw new Error(res.error?.message || "Invalid email or password");
+      }
+
+      const mapped = mapAuthUser(
+        res.data.user as unknown as Record<string, unknown>
+      );
+      setUserOverride({ forId: mapped._id, user: mapped });
+      await refetch();
+      return mapped;
     },
-    [setSession]
+    [refetch]
   );
 
-  const loginWithGoogle = useCallback(async (): Promise<User> => {
-    const loggedIn = await authService.loginWithGoogle();
-    setSession(loggedIn);
-    return loggedIn;
-  }, [setSession]);
+  const loginWithGoogle = useCallback(async (callbackURL?: string) => {
+    const res = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: callbackURL || "/dashboard",
+    });
+
+    if (res?.error) {
+      throw new Error(res.error.message || "Google sign-in failed");
+    }
+  }, []);
 
   const register = useCallback(
     async (input: RegisterInput): Promise<User> => {
-      const created = await authService.register(input);
-      setSession(created);
-      return created;
+      const role: UserRole = input.role === "operator" ? "operator" : "user";
+      const res = await authClient.signUp.email({
+        email: input.email.trim(),
+        password: input.password,
+        name: input.name.trim(),
+        role,
+        phone: input.phone.trim(),
+        district: input.district.trim(),
+        address: input.address.trim(),
+        farmName: role === "operator" ? (input.farmName || "").trim() : "",
+      });
+
+      if (res.error || !res.data?.user) {
+        throw new Error(res.error?.message || "Failed to create account");
+      }
+
+      const mapped = mapAuthUser(
+        res.data.user as unknown as Record<string, unknown>
+      );
+      setUserOverride({ forId: mapped._id, user: mapped });
+      await refetch();
+      return mapped;
     },
-    [setSession]
+    [refetch]
   );
 
-  const updateUser = useCallback(
-    (updatedUser: User) => {
-      setSession(updatedUser);
-    },
-    [setSession]
-  );
+  const updateUser = useCallback((updatedUser: User) => {
+    setUserOverride({ forId: updatedUser._id, user: updatedUser });
+  }, []);
 
-  const logout = useCallback(() => {
-    setSession(null);
-    toast.success("Logged out successfully");
-  }, [setSession]);
+  const logout = useCallback(async () => {
+    try {
+      clearTokenCache();
+      await authClient.signOut();
+      setUserOverride(null);
+      await refetch();
+      toast.success("Logged out successfully");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to log out");
+    }
+  }, [refetch]);
 
   const value = useMemo<SessionContextValue>(
     () => ({
       user,
-      isLoading,
+      isLoading: isPending,
       isAuthenticated: Boolean(user),
       setSession,
       login,
@@ -130,7 +169,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }),
     [
       user,
-      isLoading,
+      isPending,
       setSession,
       login,
       loginWithGoogle,

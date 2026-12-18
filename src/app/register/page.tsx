@@ -15,7 +15,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
-import { getDashboardPath } from "@/lib/auth";
+import { getDashboardPath } from "@/lib/auth-helpers";
 import { batchService } from "@/services";
 
 interface RegisterErrors {

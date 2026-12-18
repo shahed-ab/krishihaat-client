@@ -8,7 +8,7 @@ import { AlertCircle, Eye, EyeOff, ShoppingBasket } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
-import { getDashboardPath } from "@/lib/auth";
+import { getDashboardPath } from "@/lib/auth-helpers";
 
 interface LoginErrors {
   email?: string;
@@ -39,9 +39,9 @@ function LoginFormContent() {
 
   useEffect(() => {
     if (!isSessionLoading && user) {
-      router.replace(getDashboardPath(user.role));
+      router.replace(redirectParam ?? getDashboardPath(user.role));
     }
-  }, [isSessionLoading, user, router]);
+  }, [isSessionLoading, user, redirectParam, router]);
 
   if (isSessionLoading || user) {
     return (
@@ -91,15 +91,12 @@ function LoginFormContent() {
     setFormError(null);
     setIsGoogleLoading(true);
     try {
-      const loggedIn = await loginWithGoogle();
-      toast.success(`Signed in as ${loggedIn.name}`);
-      router.replace(redirectParam ?? getDashboardPath(loggedIn.role));
+      await loginWithGoogle(redirectParam ?? "/dashboard");
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Google sign-in failed";
       setFormError(message);
       toast.error(message);
-    } finally {
       setIsGoogleLoading(false);
     }
   }

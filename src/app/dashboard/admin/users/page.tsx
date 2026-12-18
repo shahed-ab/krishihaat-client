@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { DataTable, type DataTableColumn } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
-import { getRoleLabel } from "@/lib/auth";
+import { getRoleLabel } from "@/lib/auth-helpers";
 import { formatDate } from "@/lib/format";
 import { adminService } from "@/services";
 import type { User, UserRole } from "@/types";

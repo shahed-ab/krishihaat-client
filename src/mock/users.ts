@@ -96,13 +96,3 @@ export const mockUsers: User[] = [
     createdAt: "2026-10-03T11:15:00.000Z",
   },
 ];
-
-export const mockPasswords: Record<string, string> = {
-  "admin@krishihaat.com": "Admin@123",
-  "operator@krishihaat.com": "Operator@123",
-  "user@krishihaat.com": "User@123",
-  "sundarban.coop@krishihaat.com": "Operator@123",
-  "sylhet.valley@krishihaat.com": "Operator@123",
-  "rafiq@example.com": "User@123",
-  "meher@example.com": "User@123",
-};

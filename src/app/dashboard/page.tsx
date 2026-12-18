@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/hooks/useSession";
-import { getDashboardPath } from "@/lib/auth";
+import { getDashboardPath } from "@/lib/auth-helpers";
 
 export default function DashboardIndexPage() {
   const router = useRouter();

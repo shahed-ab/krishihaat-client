@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/hooks/useSession";
-import { getDashboardPath } from "@/lib/auth";
+import { getDashboardPath } from "@/lib/auth-helpers";
 import type { UserRole } from "@/types";
 
 interface RouteGuardProps {

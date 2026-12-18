@@ -5,7 +5,7 @@ import { AlertCircle, Camera, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
-import { getRoleLabel } from "@/lib/auth";
+import { getRoleLabel } from "@/lib/auth-helpers";
 import { authService, batchService } from "@/services";
 
 const PRESET_AVATARS = [
