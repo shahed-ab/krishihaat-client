@@ -283,6 +283,17 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
               {getRoleLabel(user.role)}
             </span>
+            {user.role === "operator" && (
+              <span
+                className={`hidden rounded-full px-2.5 py-0.5 text-xs font-semibold sm:inline-flex ${
+                  user.isVerified
+                    ? "bg-status-paid/15 text-status-paid"
+                    : "bg-status-pending/20 text-amber-800"
+                }`}
+              >
+                {user.isVerified ? "Verified" : "Pending"}
+              </span>
+            )}
           </Link>
         </header>
 

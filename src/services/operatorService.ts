@@ -8,6 +8,7 @@ export interface OperatorOverview {
   totalKgSold: number;
   totalRevenue: number;
   recentBatches: Batch[];
+  latestOrders: Order[];
 }
 
 export interface CreateBatchInput {
@@ -64,9 +65,11 @@ export const operatorService = {
       .filter((b) => b.operatorEmail === operatorEmail)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-    const paidOrders = store.orders.filter(
-      (o) => o.operatorEmail === operatorEmail && o.paymentStatus === "paid"
-    );
+    const myOrders = store.orders
+      .filter((o) => o.operatorEmail === operatorEmail)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    const paidOrders = myOrders.filter((o) => o.paymentStatus === "paid");
 
     return {
       isVerified: operator.isVerified,
@@ -75,6 +78,7 @@ export const operatorService = {
       totalKgSold: paidOrders.reduce((sum, o) => sum + o.quantityKg, 0),
       totalRevenue: paidOrders.reduce((sum, o) => sum + o.totalAmount, 0),
       recentBatches: myBatches.slice(0, 5).map((b) => ({ ...b })),
+      latestOrders: myOrders.slice(0, 5).map((o) => ({ ...o })),
     };
   },
 
