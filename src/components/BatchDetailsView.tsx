@@ -13,6 +13,7 @@ import {
   Tractor,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PreOrderModal } from "@/components/PreOrderModal";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -32,6 +33,7 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
   const [tips, setTips] = useState<BatchTipsResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isNotFound, setIsNotFound] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -115,9 +117,10 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
       return;
     }
     if (user.role !== "user") {
+      toast.error("Only buyers can place orders.");
       return;
     }
-    toast.info("Pre-order checkout opens in the next step.");
+    setModalOpen(true);
   }
 
   return (
@@ -359,6 +362,15 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
           </div>
         </div>
       </div>
+
+      {user && user.role === "user" && (
+        <PreOrderModal
+          batch={batch}
+          user={user}
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
