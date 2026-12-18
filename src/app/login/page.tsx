@@ -173,7 +173,7 @@ function LoginFormContent() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="tasnim@example.com"
+                  placeholder="user@krishihaat.com"
                   className={`h-10 w-full rounded-button border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 ${
                     errors.email
                       ? "border-destructive focus:border-destructive focus:ring-destructive/20"
@@ -199,7 +199,9 @@ function LoginFormContent() {
                   <button
                     type="button"
                     onClick={() =>
-                      toast.info("Demo mode: use any seeded email and 6+ char password.")
+                      toast.info(
+                        "Demo logins: user@krishihaat.com / User@123, operator@krishihaat.com / Operator@123, admin@krishihaat.com / Admin@123"
+                      )
                     }
                     className="text-xs font-medium text-primary hover:underline"
                   >

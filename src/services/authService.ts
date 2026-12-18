@@ -35,11 +35,11 @@ export const authService = {
       throw new Error("Password must be at least 6 characters.");
     }
 
-    const user = store.users.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase()
-    );
-    if (!user) {
-      throw new Error("No account found with this email address.");
+    const emailLower = email.trim().toLowerCase();
+    const user = store.users.find((u) => u.email.toLowerCase() === emailLower);
+    const expectedPassword = store.passwords[emailLower];
+    if (!user || expectedPassword !== password) {
+      throw new Error("Invalid email or password");
     }
 
     return { ...user };
@@ -104,6 +104,7 @@ export const authService = {
     };
 
     store.users.unshift(newUser);
+    store.passwords[emailLower] = input.password;
     return { ...newUser };
   },
 

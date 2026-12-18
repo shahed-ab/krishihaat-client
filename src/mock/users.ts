@@ -17,7 +17,7 @@ export const mockUsers: User[] = [
   {
     _id: "user-op-1",
     name: "Abdur Rahman",
-    email: "rahman.agro@krishihaat.com",
+    email: "operator@krishihaat.com",
     image:
       "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
     role: "operator",
@@ -59,7 +59,7 @@ export const mockUsers: User[] = [
   {
     _id: "user-buyer-1",
     name: "Tasnim Ahmed",
-    email: "tasnim@example.com",
+    email: "user@krishihaat.com",
     image:
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
     role: "user",
@@ -96,3 +96,13 @@ export const mockUsers: User[] = [
     createdAt: "2026-10-03T11:15:00.000Z",
   },
 ];
+
+export const mockPasswords: Record<string, string> = {
+  "admin@krishihaat.com": "Admin@123",
+  "operator@krishihaat.com": "Operator@123",
+  "user@krishihaat.com": "User@123",
+  "sundarban.coop@krishihaat.com": "Operator@123",
+  "sylhet.valley@krishihaat.com": "Operator@123",
+  "rafiq@example.com": "User@123",
+  "meher@example.com": "User@123",
+};
