@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { Toaster } from "sonner";
+import { DevRoleSwitcher } from "@/components/DevRoleSwitcher";
+import { SessionProvider } from "@/hooks/useSession";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -25,8 +27,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fraunces.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
-        <Toaster richColors />
+        <SessionProvider>
+          {children}
+          <DevRoleSwitcher />
+          <Toaster richColors />
+        </SessionProvider>
       </body>
     </html>
   );
