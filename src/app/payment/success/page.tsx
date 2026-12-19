@@ -3,11 +3,12 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { downloadOrderInvoice } from "@/lib/invoice";
 import { paymentService } from "@/services";
 import type { Order, Payment } from "@/types";
 
@@ -184,17 +185,30 @@ function PaymentSuccessContent() {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Link href="/dashboard/user/orders">
-            <Button className="h-10 w-full font-semibold">
-              View My Orders
+        <div className="mt-6 space-y-3">
+          {order && order.paymentStatus === "paid" && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => downloadOrderInvoice(order, payment)}
+              className="h-10 w-full gap-2 border-primary/40 font-semibold text-primary hover:bg-primary/5"
+            >
+              <Download className="size-4" />
+              Download Invoice (PDF)
             </Button>
-          </Link>
-          <Link href="/batches">
-            <Button variant="outline" className="h-10 w-full font-semibold">
-              Browse More Harvests
-            </Button>
-          </Link>
+          )}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link href="/dashboard/user/orders">
+              <Button className="h-10 w-full font-semibold">
+                View My Orders
+              </Button>
+            </Link>
+            <Link href="/batches">
+              <Button variant="outline" className="h-10 w-full font-semibold">
+                Browse More Harvests
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     </div>

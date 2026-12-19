@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { Download, ShoppingBag } from "lucide-react";
 import { DataTable, type DataTableColumn } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { downloadOrderInvoice } from "@/lib/invoice";
 import { orderService } from "@/services";
 import type { Order, OrderStatus } from "@/types";
 
@@ -116,6 +118,25 @@ export default function MyOrdersPage() {
         <StatusBadge status={row.paymentStatus} kind="payment" />
       ),
     },
+    {
+      key: "invoice",
+      header: "Invoice",
+      render: (row) =>
+        row.paymentStatus === "paid" ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => downloadOrderInvoice(row)}
+            className="gap-1.5 text-xs font-semibold"
+          >
+            <Download className="size-3.5" />
+            PDF
+          </Button>
+        ) : (
+          <span className="text-xs text-muted-foreground">—</span>
+        ),
+    },
   ];
 
   return (
@@ -209,6 +230,18 @@ export default function MyOrdersPage() {
                   <StatusBadge status={row.paymentStatus} kind="payment" />
                 </div>
               </div>
+              {row.paymentStatus === "paid" && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => downloadOrderInvoice(row)}
+                  className="h-9 w-full gap-1.5 text-xs font-semibold"
+                >
+                  <Download className="size-3.5" />
+                  Download Invoice (PDF)
+                </Button>
+              )}
             </div>
           )}
           emptyState={
