@@ -1,3 +1,4 @@
+import { apiClient } from "@/lib/apiClient";
 import type { Crop, CropCategory } from "@/types";
 import { delay, nextId, store } from "./store";
 
@@ -14,22 +15,17 @@ export type UpdateCropInput = Partial<CreateCropInput>;
 
 export const cropService = {
   async getCrops(options?: { activeOnly?: boolean }): Promise<Crop[]> {
-    await delay();
-    const list = options?.activeOnly
-      ? store.crops.filter((c) => c.isActive)
-      : store.crops;
-    return [...list]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map((c) => ({ ...c }));
+    const query = options?.activeOnly ? "?active=true" : "";
+    return apiClient<Crop[]>(`/api/crops${query}`, { auth: false });
   },
 
   async getCropById(id: string): Promise<Crop> {
-    await delay();
-    const crop = store.crops.find((c) => c._id === id);
+    const crops = await cropService.getCrops();
+    const crop = crops.find((c) => c._id === id);
     if (!crop) {
       throw new Error("Crop not found.");
     }
-    return { ...crop };
+    return crop;
   },
 
   async createCrop(input: CreateCropInput): Promise<Crop> {
