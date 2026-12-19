@@ -83,7 +83,7 @@ const ABOUT_STATS = [
 const FAQS = [
   {
     q: "1. How does pre-order payment work?",
-    a: "You pay securely in BDT via bKash, Nagad, or card when placing your pre-order. KrishiHaat holds the payment securely and releases funds to the farmer group once your harvest batch is weighed, packed, and dispatched.",
+    a: "You pay securely in BDT via Stripe Checkout when placing your pre-order. KrishiHaat confirms your reservation after payment verification and tracks fulfilment through dispatch and delivery.",
   },
   {
     q: "2. What happens if a harvest fails or yields less than expected?",

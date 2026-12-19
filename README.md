@@ -15,6 +15,14 @@
 
 *(Other seeded accounts use password `Demo@123`.)*
 
+## Stripe Test Card (Sandbox)
+| Field | Value |
+| --- | --- |
+| Card number | `4242 4242 4242 4242` |
+| Expiry | Any future date (e.g. `12/34`) |
+| CVC | Any 3 digits (e.g. `424`) |
+| ZIP / Name | Any value |
+
 ## Key Features
 - **Public Marketplace**: Home showcase, searchable/filterable/sortable harvest batch catalog (category, district, stock, pagination), batch detail pages, and About page.
 - **Authentication & Role Protection**: BetterAuth with MongoDB adapter, email/password + Google OAuth, JWT plugin (`JWKS` verified by Express), persistent sessions across reloads, redirect-back guards, and role-specific dashboards (`user`, `operator`, `admin`).

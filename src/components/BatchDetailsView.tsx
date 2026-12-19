@@ -31,6 +31,9 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
 
   const [batch, setBatch] = useState<Batch | null>(null);
   const [tips, setTips] = useState<BatchTipsResult | null>(null);
+  const [isTipsLoading, setIsTipsLoading] = useState(false);
+  const [tipsError, setTipsError] = useState<string | null>(null);
+  const [tipsReloadKey, setTipsReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isNotFound, setIsNotFound] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -61,21 +64,34 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
   useEffect(() => {
     if (!batch || !user || user.role !== "user") {
       setTips(null);
+      setTipsError(null);
+      setIsTipsLoading(false);
       return;
     }
     let active = true;
+    setIsTipsLoading(true);
+    setTipsError(null);
     aiService
       .getBatchTipsAndRecipe(batch._id)
       .then((aiData) => {
         if (active) setTips(aiData);
       })
-      .catch(() => {
-        if (active) setTips(null);
+      .catch((err) => {
+        if (!active) return;
+        setTips(null);
+        setTipsError(
+          err instanceof Error
+            ? err.message
+            : "AI is busy right now. Please try again."
+        );
+      })
+      .finally(() => {
+        if (active) setIsTipsLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [batch, user]);
+  }, [batch, user, tipsReloadKey]);
 
   if (isNotFound) {
     notFound();
@@ -100,7 +116,7 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
   }
 
   const todayStr = new Date().toISOString().slice(0, 10);
-  const isDatePassed = batch.harvestDate < todayStr;
+  const isDatePassed = batch.harvestDate <= todayStr;
   const isSoldOut = batch.availableKg <= 0;
   const isOpen = batch.status === "open";
   const canAcceptOrders = isOpen && !isSoldOut && !isDatePassed;
@@ -257,12 +273,24 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
                 <p className="text-xs text-muted-foreground">
                   Sign in as a buyer to view AI storage tips and a seasonal recipe for this batch.
                 </p>
-              ) : (
+              ) : isTipsLoading ? (
                 <div className="space-y-2">
                   <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
                   <div className="h-4 w-3/5 animate-pulse rounded bg-muted" />
                 </div>
-              )}
+              ) : tipsError ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-destructive">
+                  <span>{tipsError}</span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    onClick={() => setTipsReloadKey((k) => k + 1)}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              ) : null}
             </div>
           </section>
         </div>

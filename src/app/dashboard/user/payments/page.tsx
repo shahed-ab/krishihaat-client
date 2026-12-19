@@ -179,7 +179,7 @@ export default function PaymentHistoryPage() {
             <EmptyState
               icon={ReceiptText}
               title="No payments yet"
-              description="Your transaction history will appear here once you complete a harvest pre-order via bKash, Nagad, or card."
+              description="Your transaction history will appear here once you complete a harvest pre-order via Stripe Checkout."
               actionLabel="Browse Harvests"
               actionHref="/batches"
             />

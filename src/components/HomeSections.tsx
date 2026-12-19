@@ -38,7 +38,7 @@ const HOW_IT_WORKS_STEPS = [
     step: "3",
     title: "Pay Securely",
     description:
-      "Complete payment in BDT via bKash, Nagad, or card with full buyer protection.",
+      "Complete payment in BDT securely via Stripe Checkout with full buyer protection.",
     icon: ShieldCheck,
   },
   {

@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AlertCircle, MapPin, RotateCcw, Send, Sparkles } from "lucide-react";
+import { AlertCircle, LogIn, MapPin, RotateCcw, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/hooks/useSession";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { aiService } from "@/services";
 import type { Batch } from "@/types";
@@ -22,10 +23,12 @@ const QUICK_PROMPTS = [
   "I need 10 kg of good mango",
   "What winter vegetables are open?",
   "Show me Sundarbans honey",
-  "Simulate error",
+  "How should I store fresh mangoes?",
 ];
 
 export default function AiAssistantPage() {
+  const { user, isLoading: isSessionLoading } = useSession();
+  const isBuyer = user?.role === "user";
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -37,7 +40,7 @@ export default function AiAssistantPage() {
 
   async function sendMessage(rawText: string) {
     const trimmed = rawText.trim();
-    if (!trimmed || isLoading) return;
+    if (!trimmed || isLoading || !isBuyer) return;
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -115,7 +118,7 @@ export default function AiAssistantPage() {
                   <button
                     key={prompt}
                     type="button"
-                    disabled={isLoading}
+                    disabled={isLoading || !isBuyer}
                     onClick={() => sendMessage(prompt)}
                     className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:opacity-50"
                   >
@@ -123,6 +126,29 @@ export default function AiAssistantPage() {
                   </button>
                 ))}
               </div>
+              {!isSessionLoading && !user && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-button border border-border bg-card px-3.5 py-2.5 text-xs text-muted-foreground">
+                  <span>Sign in as a buyer to chat with the AI Harvest Assistant.</span>
+                  <Link href="/login?redirect=%2Fai-assistant">
+                    <Button size="xs" className="gap-1.5 font-semibold">
+                      <LogIn className="size-3.5" />
+                      Login
+                    </Button>
+                  </Link>
+                </div>
+              )}
+              {!isSessionLoading && user && !isBuyer && (
+                <div className="mt-4 rounded-button border border-border bg-card px-3.5 py-2.5 text-xs text-muted-foreground">
+                  The AI Harvest Assistant chat is available for buyer accounts. Operators can use AI batch description and price tools from{" "}
+                  <Link
+                    href="/dashboard/operator/add-batch"
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    Add Batch
+                  </Link>
+                  .
+                </div>
+              )}
             </div>
           </div>
 
@@ -250,13 +276,17 @@ export default function AiAssistantPage() {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            disabled={isLoading}
-            placeholder="Ask about seasonal crops, districts, or open batches..."
+            disabled={isLoading || !isBuyer}
+            placeholder={
+              !isSessionLoading && !isBuyer
+                ? "Sign in as a buyer to ask a question..."
+                : "Ask about seasonal crops, districts, or open batches..."
+            }
             className="h-10 flex-1 rounded-button border border-input bg-card px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
           />
           <Button
             type="submit"
-            disabled={isLoading || !input.trim()}
+            disabled={isLoading || !isBuyer || !input.trim()}
             className="h-10 gap-1.5 px-4 font-semibold"
           >
             <span>Send</span>

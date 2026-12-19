@@ -122,8 +122,8 @@ export default function AdminTransactionsPage() {
             Transactions
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Audit all marketplace payment gateway settlements, mobile banking
-            receipts, and failed attempts.
+            Audit all marketplace Stripe Checkout settlements, valid payments,
+            and failed or cancelled attempts.
           </p>
         </div>
 

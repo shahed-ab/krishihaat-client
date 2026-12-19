@@ -23,6 +23,10 @@ export default function MyBatchesPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<Batch | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Batch | null>(null);
+  const [statusTarget, setStatusTarget] = useState<{
+    batch: Batch;
+    nextStatus: "dispatched" | "delivered";
+  } | null>(null);
   const [editTarget, setEditTarget] = useState<Batch | null>(null);
 
   const [editTitle, setEditTitle] = useState("");
@@ -164,6 +168,7 @@ export default function MyBatchesPage() {
         setCancelTarget(null);
       } else {
         toast.success(`Batch marked as ${nextStatus}.`);
+        setStatusTarget(null);
       }
     } catch (err) {
       toast.error(
@@ -210,7 +215,9 @@ export default function MyBatchesPage() {
               type="button"
               size="xs"
               disabled={isBusy}
-              onClick={() => handleStatusTransition(row, "dispatched")}
+              onClick={() =>
+                setStatusTarget({ batch: row, nextStatus: "dispatched" })
+              }
             >
               Mark Dispatched
             </Button>
@@ -230,7 +237,9 @@ export default function MyBatchesPage() {
             type="button"
             size="xs"
             disabled={isBusy}
-            onClick={() => handleStatusTransition(row, "delivered")}
+            onClick={() =>
+              setStatusTarget({ batch: row, nextStatus: "delivered" })
+            }
           >
             Mark Delivered
           </Button>
@@ -420,6 +429,37 @@ export default function MyBatchesPage() {
         isLoading={Boolean(deleteTarget && busyBatchId === deleteTarget._id)}
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      {/* Status Transition Confirm Modal */}
+      <ConfirmModal
+        open={Boolean(statusTarget)}
+        variant="default"
+        title={
+          statusTarget?.nextStatus === "delivered"
+            ? "Mark Batch as Delivered"
+            : "Mark Batch as Dispatched"
+        }
+        description={
+          statusTarget?.nextStatus === "delivered"
+            ? `Mark "${statusTarget.batch.title}" as delivered? All dispatched orders in this batch will be updated to delivered.`
+            : `Mark "${statusTarget?.batch.title ?? ""}" as dispatched? All confirmed orders in this batch will be updated to dispatched.`
+        }
+        confirmLabel={
+          statusTarget?.nextStatus === "delivered"
+            ? "Confirm Delivered"
+            : "Confirm Dispatched"
+        }
+        cancelLabel="Cancel"
+        isLoading={Boolean(
+          statusTarget && busyBatchId === statusTarget.batch._id
+        )}
+        onConfirm={() => {
+          if (statusTarget) {
+            handleStatusTransition(statusTarget.batch, statusTarget.nextStatus);
+          }
+        }}
+        onCancel={() => setStatusTarget(null)}
       />
 
       {/* Cancel Batch Modal */}

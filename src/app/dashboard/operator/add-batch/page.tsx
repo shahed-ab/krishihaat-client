@@ -123,7 +123,11 @@ export default function AddBatchPage() {
   }
 
   const selectedCrop = crops.find((c) => c._id === cropId);
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayUtc = new Date();
+  todayUtc.setUTCHours(0, 0, 0, 0);
+  const todayStr = todayUtc.toISOString().slice(0, 10);
+  const tomorrowUtc = new Date(todayUtc.getTime() + 24 * 60 * 60 * 1000);
+  const tomorrowStr = tomorrowUtc.toISOString().slice(0, 10);
 
   function handleCropChange(nextCropId: string) {
     setCropId(nextCropId);
@@ -194,8 +198,8 @@ export default function AddBatchPage() {
 
     if (!harvestDate) {
       nextErrors.harvestDate = "Harvest date is required.";
-    } else if (harvestDate < todayStr) {
-      nextErrors.harvestDate = "Harvest date must be today or in the future.";
+    } else if (harvestDate <= todayStr) {
+      nextErrors.harvestDate = "Harvest date must be in the future.";
     }
 
     const parsedTotal = Number(totalKg);
@@ -492,7 +496,7 @@ export default function AddBatchPage() {
                 <input
                   id="batch-date"
                   type="date"
-                  min={todayStr}
+                  min={tomorrowStr}
                   value={harvestDate}
                   onChange={(e) => setHarvestDate(e.target.value)}
                   className={`h-10 w-full rounded-button border bg-card px-3 text-sm text-foreground focus:outline-none focus:ring-2 ${
