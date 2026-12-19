@@ -12,11 +12,12 @@ import { paymentService } from "@/services";
 function PaymentFailContent() {
   const searchParams = useSearchParams();
   const tranId = searchParams.get("tranId") ?? "";
+  const queryBatchId = searchParams.get("batchId");
   const { user } = useSession();
-  const [batchId, setBatchId] = useState<string | null>(null);
+  const [batchId, setBatchId] = useState<string | null>(queryBatchId);
 
   useEffect(() => {
-    if (!tranId) return;
+    if (!tranId || queryBatchId) return;
     let active = true;
     paymentService
       .getPaymentByTranId(tranId, user?.email)
@@ -27,7 +28,7 @@ function PaymentFailContent() {
     return () => {
       active = false;
     };
-  }, [tranId, user?.email]);
+  }, [tranId, queryBatchId, user?.email]);
 
   return (
     <div className="mx-auto max-w-md px-4 py-16 sm:px-6">

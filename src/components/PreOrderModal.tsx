@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,8 +28,6 @@ export function PreOrderModal({
   open,
   onClose,
 }: PreOrderModalProps) {
-  const router = useRouter();
-
   const [districts, setDistricts] = useState<string[]>([]);
   const [phone, setPhone] = useState(user.phone || "");
   const [district, setDistrict] = useState(user.district || "");
@@ -108,18 +105,17 @@ export function PreOrderModal({
 
     setIsSubmitting(true);
     try {
-      const order = await orderService.createOrder({
+      const result = await orderService.createOrder({
         batchId: batch._id,
         buyerName: user.name,
-        buyerEmail: user.email,
         buyerPhone: phone.trim(),
         deliveryAddress: address.trim(),
         deliveryDistrict: district.trim(),
         quantityKg: Number(quantity),
       });
-      toast.success("Pre-order created! Redirecting to payment gateway...");
+      toast.success("Pre-order created! Redirecting to Stripe Checkout...");
       onClose();
-      router.push(`/payment/gateway?orderId=${encodeURIComponent(order._id)}`);
+      window.location.href = result.gatewayUrl;
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Failed to create pre-order."

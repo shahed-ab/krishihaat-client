@@ -14,7 +14,9 @@ import type { Order, Payment } from "@/types";
 function PaymentSuccessContent() {
   const searchParams = useSearchParams();
   const tranId = searchParams.get("tranId") ?? "";
-  const soldOutParam = searchParams.get("soldOut") === "true";
+  const soldOutParam =
+    searchParams.get("refund") === "1" ||
+    searchParams.get("soldOut") === "true";
   const { user } = useSession();
 
   const [order, setOrder] = useState<Order | null>(null);
@@ -170,7 +172,7 @@ function PaymentSuccessContent() {
           <div className="flex items-center justify-between gap-4 py-3">
             <span className="text-muted-foreground">Payment method</span>
             <span className="inline-flex items-center gap-2 font-medium text-foreground">
-              {payment?.cardType || "bKash"}
+              {payment?.cardType || "Stripe"}
               <StatusBadge status="paid" kind="payment" />
             </span>
           </div>
