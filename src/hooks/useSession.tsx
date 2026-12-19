@@ -11,8 +11,18 @@ import {
 import { toast } from "sonner";
 import { clearTokenCache } from "@/lib/apiClient";
 import { authClient } from "@/lib/auth-client";
-import type { RegisterInput } from "@/services/authService";
 import type { User, UserRole } from "@/types";
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  role?: string;
+  phone: string;
+  district: string;
+  address: string;
+  farmName?: string;
+}
 
 interface SessionContextValue {
   user: User | null;

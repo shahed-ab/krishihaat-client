@@ -1,7 +1,6 @@
 import { apiClient } from "@/lib/apiClient";
-import { DISTRICTS } from "@/mock";
+import { DISTRICTS } from "@/lib/districts";
 import type { Batch } from "@/types";
-import { delay } from "./store";
 
 export interface GetBatchesParams {
   search?: string;
@@ -59,7 +58,6 @@ export const batchService = {
   },
 
   async getDistricts(): Promise<string[]> {
-    await delay(0);
     return [...DISTRICTS];
   },
 };
