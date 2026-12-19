@@ -45,9 +45,6 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
       .then((data) => {
         if (!active) return;
         setBatch(data);
-        return aiService.getBatchTipsAndRecipe(data._id).then((aiData) => {
-          if (active) setTips(aiData);
-        });
       })
       .catch(() => {
         if (active) setIsNotFound(true);
@@ -60,6 +57,25 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
       active = false;
     };
   }, [batchId]);
+
+  useEffect(() => {
+    if (!batch || !user || user.role !== "user") {
+      setTips(null);
+      return;
+    }
+    let active = true;
+    aiService
+      .getBatchTipsAndRecipe(batch._id)
+      .then((aiData) => {
+        if (active) setTips(aiData);
+      })
+      .catch(() => {
+        if (active) setTips(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [batch, user]);
 
   if (isNotFound) {
     notFound();
@@ -237,6 +253,10 @@ export function BatchDetailsView({ batchId }: BatchDetailsViewProps) {
                     </p>
                   </div>
                 </div>
+              ) : user?.role !== "user" ? (
+                <p className="text-xs text-muted-foreground">
+                  Sign in as a buyer to view AI storage tips and a seasonal recipe for this batch.
+                </p>
               ) : (
                 <div className="space-y-2">
                   <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />

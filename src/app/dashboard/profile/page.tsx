@@ -5,8 +5,9 @@ import { AlertCircle, Camera, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
+import { authClient } from "@/lib/auth-client";
 import { getRoleLabel } from "@/lib/auth-helpers";
-import { authService, batchService } from "@/services";
+import { batchService } from "@/services";
 
 const PRESET_AVATARS = [
   "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
@@ -81,20 +82,7 @@ export default function ProfilePage() {
     setErrorMsg(null);
     setIsSaving(true);
     try {
-      const updated = await authService.updateProfile(user._id, {
-        name: name.trim(),
-        phone: phone.trim(),
-        district: district.trim(),
-        address: address.trim(),
-        image: image.trim(),
-        ...(user.role === "operator" ? { farmName: farmName.trim() } : {}),
-      });
-      updateUser(updated);
-      toast.success("Profile updated!");
-    } catch {
-      // Fallback if user registered in a prior page session before reload
-      const updatedLocal = {
-        ...user,
+      const payload = {
         name: name.trim(),
         phone: phone.trim(),
         district: district.trim(),
@@ -102,8 +90,20 @@ export default function ProfilePage() {
         image: image.trim(),
         ...(user.role === "operator" ? { farmName: farmName.trim() } : {}),
       };
-      updateUser(updatedLocal);
+      const res = await authClient.updateUser(payload);
+      if (res?.error) {
+        throw new Error(res.error.message || "Failed to update profile.");
+      }
+      updateUser({
+        ...user,
+        ...payload,
+      });
       toast.success("Profile updated!");
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to update profile.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setIsSaving(false);
     }
