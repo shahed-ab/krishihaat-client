@@ -28,6 +28,28 @@ const trustedOrigins = Array.from(
   )
 );
 
+function readOAuthSignupCookie(
+  headers?: Headers | null
+): { role?: string; farmName?: string } | null {
+  const cookieHeader = headers?.get("cookie") || "";
+  if (!cookieHeader) return null;
+  const match = cookieHeader
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("kh_oauth_signup="));
+  if (!match) return null;
+  try {
+    const raw = decodeURIComponent(match.slice("kh_oauth_signup=".length));
+    const parsed = JSON.parse(raw) as { role?: unknown; farmName?: unknown };
+    return {
+      role: typeof parsed.role === "string" ? parsed.role : undefined,
+      farmName: typeof parsed.farmName === "string" ? parsed.farmName : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client: mongoClient,
@@ -88,17 +110,32 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async (user) => {
-          const requestedRole = (user as Record<string, unknown>).role;
+        before: async (user, ctx) => {
+          const userRecord = user as Record<string, unknown>;
+          const cookieData = readOAuthSignupCookie(
+            ctx?.request?.headers ?? ctx?.headers ?? null
+          );
+          const requestedRole = cookieData?.role ?? userRecord.role;
           const safeRole =
             requestedRole === "user" || requestedRole === "operator"
               ? requestedRole
               : "user";
 
+          const existingFarmName =
+            typeof userRecord.farmName === "string"
+              ? userRecord.farmName.trim()
+              : "";
+          const cookieFarmName = cookieData?.farmName?.trim() || "";
+          const safeFarmName =
+            safeRole === "operator"
+              ? existingFarmName || cookieFarmName
+              : "";
+
           return {
             data: {
               ...user,
               role: safeRole,
+              farmName: safeFarmName,
               isVerified: false,
             },
           };

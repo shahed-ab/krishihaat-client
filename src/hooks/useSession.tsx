@@ -24,13 +24,21 @@ export interface RegisterInput {
   farmName?: string;
 }
 
+interface GoogleSignupMeta {
+  role: "user" | "operator";
+  farmName?: string;
+}
+
 interface SessionContextValue {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   setSession: (user: User | null) => void;
   login: (email: string, password: string) => Promise<User>;
-  loginWithGoogle: (callbackURL?: string) => Promise<void>;
+  loginWithGoogle: (
+    callbackURL?: string,
+    signupMeta?: GoogleSignupMeta
+  ) => Promise<void>;
   register: (input: RegisterInput) => Promise<User>;
   updateUser: (updatedUser: User) => void;
   logout: () => Promise<void>;
@@ -110,16 +118,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [refetch]
   );
 
-  const loginWithGoogle = useCallback(async (callbackURL?: string) => {
-    const res = await authClient.signIn.social({
-      provider: "google",
-      callbackURL: callbackURL || "/dashboard",
-    });
+  const loginWithGoogle = useCallback(
+    async (callbackURL?: string, signupMeta?: GoogleSignupMeta) => {
+      if (typeof document !== "undefined") {
+        if (signupMeta) {
+          const payload = encodeURIComponent(
+            JSON.stringify({
+              role: signupMeta.role === "operator" ? "operator" : "user",
+              farmName: (signupMeta.farmName || "").trim(),
+            })
+          );
+          document.cookie = `kh_oauth_signup=${payload}; path=/; max-age=600; SameSite=Lax`;
+        } else {
+          document.cookie =
+            "kh_oauth_signup=; path=/; max-age=0; SameSite=Lax";
+        }
+      }
 
-    if (res?.error) {
-      throw new Error(res.error.message || "Google sign-in failed");
-    }
-  }, []);
+      const res = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: callbackURL || "/dashboard",
+      });
+
+      if (res?.error) {
+        throw new Error(res.error.message || "Google sign-in failed");
+      }
+    },
+    []
+  );
 
   const register = useCallback(
     async (input: RegisterInput): Promise<User> => {
